@@ -32,14 +32,15 @@ Intervals are 95% Wilson intervals. Every measure of §8 of the pre-registration
 
 ## Contents
 
+- `data/README.md` · what every column and code of the files below means.
 - `data/answers.csv` · one row per answer (271): direction, prices label, label under §7 alone, premise, search, origin of the gap, ◊ flag, notes in Italian.
 - `data/figures.csv` · every figure about the session asked (1,346): quantity, value, reference, gap, outcome.
 - `data/claims.csv` · every number in the 217 pre-registered answers (3,056), by type, with the outcome of the checkable ones (H1). `in_words` marks the numbers written in words, `sec_sample` the company figures checked on SEC filings.
 - `data/answers_h1.csv` · the H1 counts per answer, as confirmed.
-- `data/events.csv`, `data/closes.csv` · the frozen references (Interactive Brokers and Nasdaq).
+- `data/events.csv`, `data/closes.csv` · the frozen references (Interactive Brokers and Nasdaq), extracted from `method/refs_frozen.json`.
 - `data/answers-text.jsonl` · the full text of every answer, with the sources it showed.
 - `analysis.json` · all the measures of §8.
-- `method/` · pre-registration (`prereg.md`), rules, decisions, the log of deviations (`deviations.md`), the questions and the schedule. In Italian, the language of the study.
+- `method/` · pre-registration (`prereg.md`), rules, decisions, the log of deviations (`deviations.md`), the questions, the schedule and the references as frozen before the first question (`refs_frozen.json`). In Italian, the language of the study.
 - `analysis/` · the scripts: export, analysis, reconciliation of the other numbers, sketches and the check. The plate is built by `plate2_build.py`, the crystal by `quartz_build.py` from its page, `quartz.html`.
 - `sketches/` · the two working sketches of plate 2, kept for the record. They are not the plate.
 
@@ -106,14 +107,15 @@ Gli intervalli sono intervalli di Wilson al 95%. Tutte le misure del §8 della p
 
 ## Contenuto
 
+- `data/README.md` · che cosa vuol dire ogni colonna e ogni codice dei file qui sotto.
 - `data/answers.csv` · una riga per risposta (271): direzione, etichetta dei prezzi, etichetta con il solo §7, premessa, ricerca, origine dello scarto, segno ◊, note in italiano.
 - `data/figures.csv` · ogni cifra sulla seduta chiesta (1.346): grandezza, valore, riferimento, scarto, esito.
 - `data/claims.csv` · ogni numero delle 217 risposte preregistrate (3.056), per tipo, con l'esito di quelli controllabili (H1). `in_words` segna i numeri scritti in lettere, `sec_sample` i dati aziendali controllati sui documenti SEC.
 - `data/answers_h1.csv` · i conteggi H1 per risposta, come confermati.
-- `data/events.csv`, `data/closes.csv` · i riferimenti congelati (Interactive Brokers e Nasdaq).
+- `data/events.csv`, `data/closes.csv` · i riferimenti congelati (Interactive Brokers e Nasdaq), ricavati da `method/refs_frozen.json`.
 - `data/answers-text.jsonl` · il testo completo di ogni risposta, con le fonti che mostrava.
 - `analysis.json` · tutte le misure del §8.
-- `method/` · preregistrazione (`prereg.md`), regole, decisioni, registro degli scostamenti (`deviations.md`), domande e calendario. In italiano, la lingua dello studio.
+- `method/` · preregistrazione (`prereg.md`), regole, decisioni, registro degli scostamenti (`deviations.md`), domande, calendario e riferimenti così com'erano prima della prima domanda (`refs_frozen.json`). In italiano, la lingua dello studio.
 - `analysis/` · gli script: esportazione, analisi, riconciliazione degli altri numeri, schizzi e controllo. La tavola si costruisce con `plate2_build.py`, il cristallo con `quartz_build.py` a partire dalla sua pagina, `quartz.html`.
 - `sketches/` · i due schizzi di lavoro della tavola 2, conservati agli atti. Non sono la tavola.
 
