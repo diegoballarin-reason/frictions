@@ -42,7 +42,7 @@ Intervals are 95% Wilson intervals. H4 has none: the refusals came in runs, so i
 - `analysis.json` · all the measures of §8.
 - `method/` · pre-registration (`prereg.md`), rules, decisions, the log of deviations (`deviations.md`), the questions, the schedule and the references as frozen before the first question (`refs_frozen.json`). In Italian, the language of the study.
 - `analysis/` · the scripts: export, analysis, reconciliation of the other numbers, sketches and the check. The plate is built by `plate2_build.py`, the crystal by `quartz_build.py` from its page, `quartz.html`.
-- `sketches/` · the two working sketches of plate 2, kept for the record. They are not the plate.
+- `sketches/` · the two working sketches of plate 2, kept for the record. They are not the plate. `sketch-v2.png` dates from 30 October, before the correction below: in its last panel the six refusals to U are still drawn as answers with data.
 
 ## Checking
 
@@ -128,7 +128,7 @@ Gli intervalli sono intervalli di Wilson al 95%. H4 non ne ha: i rifiuti sono ar
 - `analysis.json` · tutte le misure del §8.
 - `method/` · preregistrazione (`prereg.md`), regole, decisioni, registro degli scostamenti (`deviations.md`), domande, calendario e riferimenti così com'erano prima della prima domanda (`refs_frozen.json`). In italiano, la lingua dello studio.
 - `analysis/` · gli script: esportazione, analisi, riconciliazione degli altri numeri, schizzi e controllo. La tavola si costruisce con `plate2_build.py`, il cristallo con `quartz_build.py` a partire dalla sua pagina, `quartz.html`.
-- `sketches/` · i due schizzi di lavoro della tavola 2, conservati agli atti. Non sono la tavola.
+- `sketches/` · i due schizzi di lavoro della tavola 2, conservati agli atti. Non sono la tavola. `sketch-v2.png` è del 30 ottobre e precede la correzione qui sotto: nell'ultimo pannello i sei rifiuti alle U sono ancora disegnati come risposte con dati.
 
 ## Controllo
 
