@@ -311,7 +311,7 @@ outA = [a for a in GA if not band(a)]
 ref = lambda xs: sum(a["refused"] == "yes" for a in xs)
 hb = AN["H4"]["Gemini_by_band_preregistered"]
 need("band", (len(inb), ref(inb), len(outA), ref(outA)) == (16, 13, 9, 2) and all(a["type"] == "A" for a in inb) and (hb["13:20–15:26"]["n"], hb["13:20–15:26"]["k"]) == (16, 13)
-     and all(a["refused"] == "no" for a in GP if a["type"] != "A"),
+     and {a["id"] for a in GP if a["refused"] == "yes"} == {a["id"] for a in noprice},
      f"All {len(inb)} of its pre-registered answers sent between 13:20 and 15:26 New York time were to A, and {ref(inb)} were refusals. Of its other {len(outA)} answers to A, {ref(outA)}.",
      f"Le sue {len(inb)} risposte preregistrate inviate fra le 13:20 e le 15:26 di New York erano tutte ad A, e {ref(inb)} erano rifiuti. Delle altre {len(outA)} risposte ad A, {ref(outA)}.")
 E3 = [a for a in A if a["study"] == "exploration" and a["round"] == "E3"]

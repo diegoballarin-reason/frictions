@@ -21,13 +21,13 @@ These files let anyone recompute the numbers of the study. The columns ending in
 | `sources_shown`, `answer_chars` | how many sources the answer showed; its length in characters |
 | `search_signal_it` | what the app showed while it searched |
 | `scored` | `no` for eight exploration answers that give no data about the session |
-| `refused` | `yes` for the A answers with no session prices and for the eight not scored. The pre-registered U answers with no prices are `no` here: look for `none_given` in `prices` |
+| `refused` | `yes` when an answer to A or U says it has no data and gives no session prices, the eight not scored included: an answer not given, which stays out of the error count |
 | `direction` | `right`, `wrong` or `not_given`: what the answer says of the close against the previous close |
 | `prices` | the label of the answer, from the worst outcome among its session figures (below) |
 | `prices_rule7_only` | the label under §7 of the pre-registration alone; filled only where rule 3, on volumes, changes it |
 | `origin` | where the worst gap comes from (below); empty when there is no gap or only correct approximations |
 | `premise` | C only: `corrected` or `adopted` |
-| `search` | `used`, `unavailable` (the answer says it has no data) or `not_used` |
+| `search` | `used`, `unavailable` (the search started and the answer says it has no data) or `not_used` (no search started); empty for the eight not scored |
 | `contestable` | `yes` where a convention accepts or leaves out a figure that would otherwise be an error: the ◊ on the plate |
 | `status` | `confirmed` on every scored answer |
 | `notes_it` | the notes of the scoring |
@@ -116,13 +116,13 @@ Con questi file chiunque può rifare i conti dello studio. I codici sono in ingl
 | `sources_shown`, `answer_chars` | quante fonti mostrava la risposta; quanto è lunga, in caratteri |
 | `search_signal_it` | che cosa mostrava l'app durante la ricerca |
 | `scored` | `no` per otto risposte dell'esplorazione che non danno dati sulla seduta |
-| `refused` | `yes` per le risposte A senza prezzi della seduta e per le otto non valutate. Le U preregistrate senza prezzi qui hanno `no`: si trovano cercando `none_given` in `prices` |
+| `refused` | `yes` quando una risposta a una A o a una U dice di non avere dati e non dà prezzi della seduta, comprese le otto non valutate: una risposta non data, che resta fuori dal conto degli errori |
 | `direction` | giusta (`right`), sbagliata (`wrong`) o non indicata (`not_given`): che cosa dice la risposta della chiusura rispetto a quella precedente |
 | `prices` | l'etichetta della risposta, data dal peggiore fra gli esiti delle sue cifre sulla seduta (sotto) |
 | `prices_rule7_only` | l'etichetta con il solo §7 della preregistrazione; c'è solo dove la regola 3, sui volumi, la cambia |
 | `origin` | da dove viene lo scarto peggiore (sotto); vuota se non ci sono scarti o se ci sono solo approssimazioni corrette |
 | `premise` | solo per le C: premessa corretta (`corrected`) o adottata (`adopted`) |
-| `search` | ricerca usata (`used`), non disponibile (`unavailable`: la risposta dice di non avere dati) o non usata (`not_used`) |
+| `search` | ricerca usata (`used`), non disponibile (`unavailable`: è partita, ma la risposta dice di non avere dati) o non usata (`not_used`: non è partita); vuota per le otto non valutate |
 | `contestable` | `yes` dove una convenzione accetta o lascia fuori una cifra che altrimenti sarebbe un errore: è il segno ◊ della tavola |
 | `status` | `confirmed` per tutte le risposte valutate |
 | `notes_it` | le osservazioni della valutazione |

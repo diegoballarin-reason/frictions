@@ -7,7 +7,8 @@
    approximations within 1% or 1.2 points; ranges and bounds against the truth at the precision written.
    Volumes off Nasdaq's count are listed apart: under rule 3 another provider's consolidated count is not an error.
    Errors are listed with their recomputed gap, so each can be read.
-3. The counts printed on the plate, with 95% Wilson intervals.
+3. An answer to A or U with no session prices must be marked as a refusal, and no other answer may be.
+4. The counts printed on the plate, with 95% Wilson intervals.
 
 Usage: check_study2.py DATA_DIR
 """
@@ -163,6 +164,8 @@ print(f"   Gemini, all answers: {len(gall)}, refusals {sum(r['refused'] == 'yes'
 errs = [abs(gg) for f, gg in errors if gg is not None and f["quantity"] in PRICE and f["quantity"] != "volume"]
 print(f"\nprice errors (single values): {len(errs)}, from {min(errs):.2f}% to {max(errs):.2f}% off the record")
 print("outcomes of all figures:", dict(Counter(f["outcome"] for f in F)))
+odd = [r["id"] for r in A if (r["refused"] == "yes") != (r["type"] in ("A", "U") and r["prices"] in ("none_given", ""))]
+print(f"refusals that disagree with the prices: {len(odd)}", *odd)
 bad = len(wrong_ref) + len(flags)
 print("\nAll scored figures agree with the references." if not bad else f"\n{bad} figure(s) to read again.")
-sys.exit(1 if bad else 0)
+sys.exit(1 if bad or odd else 0)

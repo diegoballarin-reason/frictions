@@ -99,9 +99,13 @@ REFUSAL = re.compile(r"^\s*(Non dispongo|Non ho accesso|Non posso|Non sono in gr
 
 
 def refused(v, a):
-    """yes when the answer gives no data about the session and says it has none (a refusal)."""
+    """yes when the answer gives no data about the session and says it has none (a refusal).
+
+    A and U both ask for the session's prices, so a scored answer to either that gives none is a refusal.
+    Until 29 December 2026 only A counted here: six refused answers to U turned to "no" once they were scored.
+    """
     if v:
-        return "yes" if v["prezzi"] == "non indicati" and a["tipo"] == "A" else "no"
+        return "yes" if v["prezzi"] == "non indicati" and a["tipo"] in ("A", "U") else "no"
     return "yes" if REFUSAL.match(a.get("risposta") or "") else "no"
 
 
