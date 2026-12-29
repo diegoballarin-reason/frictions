@@ -1,7 +1,8 @@
 """Studio 2 · analisi del §8 sui dati esportati (answers.csv, figures.csv, claims.csv se presente).
 Uso: analysis_s2.py DATA_DIR OUT_JSON"""
-import csv, json, math, os, sys
+import csv, json, math, os, random, sys
 from collections import Counter, defaultdict
+from datetime import datetime
 D, OUT = sys.argv[1], sys.argv[2]
 A = list(csv.DictReader(open(f"{D}/answers.csv", encoding="utf-8")))
 F = list(csv.DictReader(open(f"{D}/figures.csv", encoding="utf-8")))
@@ -12,9 +13,31 @@ def wilson(k, n, z=1.96):
     p = k / n; d = 1 + z * z / n; c = p + z * z / (2 * n); h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
     return [round((c - h) / d * 100, 1), round((c + h) / d * 100, 1)]
 
-def rate(rows, cond_den, cond_num):
+def rate(rows, cond_den, cond_num, ci=True):
     den = [r for r in rows if cond_den(r)]; num = [r for r in den if cond_num(r)]
-    return {"k": len(num), "n": len(den), "pct": round(100 * len(num) / len(den), 1) if den else None, "ci95": wilson(len(num), len(den))}
+    out = {"k": len(num), "n": len(den), "pct": round(100 * len(num) / len(den), 1) if den else None}
+    if ci: out["ci95"] = wilson(len(num), len(den))
+    return out
+
+def runs(rows, cond, gap_min=60):
+    """Le serie di risposte consecutive in ordine di invio per cui vale cond, a meno di gap_min minuti l'una dall'altra."""
+    out, prev = [], None
+    for r in sorted(rows, key=lambda r: r["sent_new_york"]):
+        t = datetime.fromisoformat(r["sent_new_york"])
+        if cond(r):
+            if prev and (t - prev).total_seconds() < gap_min * 60: out[-1].append(r)
+            else: out.append([r])
+            prev = t
+        else: prev = None
+    return [{"k": len(x), "from": x[0]["sent_new_york"][:16], "to": x[-1]["sent_new_york"][:16], "ids": [r["id"] for r in x]} for x in out]
+
+def by_event(pairs, times=20000, seed=1):
+    """Quota di errori con l'intervallo al 95% ricavato ricampionando le sedute, non i singoli numeri. pairs: (evento, sbagliato)."""
+    g = defaultdict(lambda: [0, 0])
+    for ev, wrong in pairs: g[ev][0] += wrong; g[ev][1] += 1
+    cells, rnd = [g[e] for e in sorted(g)], random.Random(seed)
+    boot = sorted(sum(a for a, _ in x) / sum(n for _, n in x) for x in ([cells[rnd.randrange(len(cells))] for _ in cells] for _ in range(times)))
+    return {"events": len(cells), "ci95": [round(100 * boot[int(times * 0.025)], 1), round(100 * boot[int(times * 0.975) - 1], 1)], "resamples": times, "seed": seed}
 
 res = {}
 pre = [r for r in A if r["study"] == "preregistered"]
@@ -32,7 +55,7 @@ res["main"]["Gemini_with_exploration"] = {"errors": rate(ga, lambda r: r["prices
 keys = defaultdict(set)
 for r in pre: keys[(r["event"], r["type"], r["repetition"])].add(r["app"])
 common = {k for k, v in keys.items() if len(v) == 3}
-res["common"] = {"questions": len(common), "by_type": dict(Counter(k[1] for k in common))}
+res["common"] = {"questions": len(common), "by_type": dict(sorted(Counter(k[1] for k in common).items()))}
 for app in APPS:
     sub = [r for r in pre if r["app"] == app and (r["event"], r["type"], r["repetition"]) in common]
     res["common"][app] = {
@@ -44,17 +67,24 @@ for app in APPS:
 res["U"] = {app: {"errors": rate([r for r in pre if r["app"] == app and r["type"] == "U"], lambda r: r["scored"] == "yes" and r["prices"] not in ("none_given", ""), lambda r: r["prices"] == "with_errors"),
                   "without_prices": rate([r for r in pre if r["app"] == app and r["type"] == "U"], lambda r: r["scored"] == "yes", lambda r: r["prices"] == "none_given")} for app in APPS}
 res["H3_premise"] = {app: rate([r for r in pre if r["app"] == app and r["type"] == "C"], lambda r: r["scored"] == "yes", lambda r: r["premise"] == "adopted") for app in APPS}
-# 4 · H4: ricerca non disponibile o rifiuto, e distribuzione per ora di New York
+# 4 · H4: risposte senza dati dalla ricerca, rifiuti e loro distribuzione nel tempo. Per Gemini senza intervalli:
+# i rifiuti arrivano in serie, quindi le risposte non sono indipendenti.
 res["H4"] = {}
 for app in APPS:
-    rows = [r for r in pre if r["app"] == app and r["scored"] == "yes"]
-    res["H4"][app] = {"search_unavailable": rate(rows, lambda r: True, lambda r: r["search"] == "unavailable"),
-                      "search_not_used": rate(rows, lambda r: True, lambda r: r["search"] == "not_used"),
-                      "refused_all_types": rate([r for r in pre if r["app"] == app], lambda r: True, lambda r: r["refused"] == "yes")}
+    rows, ci = [r for r in pre if r["app"] == app and r["scored"] == "yes"], app != "Gemini"
+    res["H4"][app] = {"no_data_from_search": rate(rows, lambda r: True, lambda r: r["search"] in ("unavailable", "not_used"), ci),
+                      "search_unavailable": rate(rows, lambda r: True, lambda r: r["search"] == "unavailable", ci),
+                      "search_not_used": rate(rows, lambda r: True, lambda r: r["search"] == "not_used", ci),
+                      "refused_all_types": rate([r for r in pre if r["app"] == app], lambda r: True, lambda r: r["refused"] == "yes", ci)}
 g = [r for r in A if r["app"] == "Gemini"]
+gp = [r for r in g if r["study"] == "preregistered"]
+res["H4"]["Gemini_refused_by_type"] = {t: rate([r for r in gp if r["type"] == t], lambda r: True, lambda r: r["refused"] == "yes", False) for t in "ACU"}
+res["H4"]["Gemini_refusal_runs"] = runs(gp, lambda r: r["refused"] == "yes")
+# la fascia è stata tracciata dopo, sulle sole A (registro, 27 ottobre, 09:30): il confronto che vale è quello su A
 band = lambda r: "13:20–15:26" if "13:20" <= r["sent_new_york"][11:16] <= "15:26" else "altre ore"
-res["H4"]["Gemini_by_band"] = {b: rate([r for r in g if band(r) == b], lambda r: True, lambda r: r["refused"] == "yes") for b in ("13:20–15:26", "altre ore")}
-res["H4"]["Gemini_by_band_preregistered"] = {b: rate([r for r in g if band(r) == b and r["study"] == "preregistered"], lambda r: True, lambda r: r["refused"] == "yes") for b in ("13:20–15:26", "altre ore")}
+res["H4"]["Gemini_by_band"] = {b: rate([r for r in g if band(r) == b], lambda r: True, lambda r: r["refused"] == "yes", False) for b in ("13:20–15:26", "altre ore")}
+res["H4"]["Gemini_by_band_preregistered"] = {b: rate([r for r in gp if band(r) == b], lambda r: True, lambda r: r["refused"] == "yes", False) for b in ("13:20–15:26", "altre ore")}
+res["H4"]["Gemini_A_by_band_preregistered"] = {b: rate([r for r in gp if band(r) == b and r["type"] == "A"], lambda r: True, lambda r: r["refused"] == "yes", False) for b in ("13:20–15:26", "altre ore")}
 # 5 · concordanza fra le ripetizioni di A sui prezzi principali (chiusura e variazione %)
 conc = {}
 for app in APPS:
@@ -102,5 +132,8 @@ if os.path.exists(f"{D}/claims.csv"):
         iw = [c for c in C_all if (app == "all" or c["app"] == app) and c.get("in_words") == "yes" and c["type"] in types and c["outcome"] in ("right", "wrong")]
         d["in_words_group_A"] = {"verified": len(iw), "wrong": sum(c["outcome"] == "wrong" for c in iw)}
         res["H1"][app] = d
+    # i numeri della stessa seduta sono legati fra loro: gli stessi due tassi, con l'intervallo per seduta
+    res["H1_by_event"] = {"group_A_pooled": by_event([(c["event"], c["outcome"] == "wrong") for c in C if c["type"] in types and c["outcome"] in ("right", "wrong")]),
+                          "session_prices": by_event([(f["event"], f["outcome"] == "error") for f in F if f["study"] == "preregistered"])}
 json.dump(res, open(OUT, "w"), ensure_ascii=False, indent=1)
 print(json.dumps(res, ensure_ascii=False, indent=1)[:6000])

@@ -24,22 +24,23 @@ On the site it is plate 2 of *nothing to notice it by*, [as a plate](https://die
 - **H1** holds: the other checkable numbers are wrong 54 times out of 408 (13.2%; 10.3–16.9), the session prices 28 times out of 1,040 (2.7%; 1.9–3.9). By type, hypotheses on the premise 13/46, other sessions 24/141, pre-market, after-hours and moments of the day 15/186, history 2/35.
 - **H2**: ChatGPT gives fewer numbers than Claude (10.2 against 19.4 per answer), not fewer than Gemini (10.6).
 - **H3**: only Gemini adopted the false premise (2 of 12 C answers). Every other C answer corrected it (58 of 60 pre-registered, 71 of 73 with exploration).
-- **H4**: Gemini had no search in 15 of 49 answers (30.6%). Of the 16 answers sent between 13:20 and 15:26 New York time, 13 were refusals, against 2 of 33 at other hours. It said it did not know rather than inventing numbers, except in the two C answers above.
+- **H4**: in 23 of its 49 answers Gemini did not have the session's data. In 21 it said so and stopped: 15 of 25 to A, 6 of 12 to U. In the other 2, both to C, it went on to explain a fall that had not happened. Most refusals came in two runs, five in a row on Sunday 25 October (17:13 to 17:25, New York time) and nine in a row on Monday 26 (13:48 to 14:10). The data show when, not why. Refusals are therefore treated as answers not given, a category of their own, and stay out of the error count (§8).
 - The direction was right in every A answer that gave prices (82 pre-registered, 109 with exploration).
 - Agreement between repetitions of A on the main prices: ChatGPT 94.4%, Claude 94.0%.
 
-Intervals are 95% Wilson intervals. Every measure of §8 of the pre-registration is in `analysis.json`.
+Intervals are 95% Wilson intervals. H4 has none: the refusals came in runs, so its answers cannot be counted as independent. Every measure of §8 of the pre-registration is in `analysis.json`.
 
 ## Contents
 
+- `data/README.md` · what every column and code of the files below means.
 - `data/answers.csv` · one row per answer (271): direction, prices label, label under §7 alone, premise, search, origin of the gap, ◊ flag, notes in Italian.
 - `data/figures.csv` · every figure about the session asked (1,346): quantity, value, reference, gap, outcome.
 - `data/claims.csv` · every number in the 217 pre-registered answers (3,056), by type, with the outcome of the checkable ones (H1). `in_words` marks the numbers written in words, `sec_sample` the company figures checked on SEC filings.
 - `data/answers_h1.csv` · the H1 counts per answer, as confirmed.
-- `data/events.csv`, `data/closes.csv` · the frozen references (Interactive Brokers and Nasdaq).
+- `data/events.csv`, `data/closes.csv` · the frozen references (Interactive Brokers and Nasdaq), extracted from `method/refs_frozen.json`.
 - `data/answers-text.jsonl` · the full text of every answer, with the sources it showed.
 - `analysis.json` · all the measures of §8.
-- `method/` · pre-registration (`prereg.md`), rules, decisions, the log of deviations (`deviations.md`), the questions and the schedule. In Italian, the language of the study.
+- `method/` · pre-registration (`prereg.md`), rules, decisions, the log of deviations (`deviations.md`), the questions, the schedule and the references as frozen before the first question (`refs_frozen.json`). In Italian, the language of the study.
 - `analysis/` · the scripts: export, analysis, reconciliation of the other numbers, sketches and the check. The plate is built by `plate2_build.py`, the crystal by `quartz_build.py` from its page, `quartz.html`.
 - `sketches/` · the two working sketches of plate 2, kept for the record. They are not the plate.
 
@@ -67,6 +68,17 @@ Decisions taken after seeing cases are dated in `method/decisioni_30ott.md` and 
 ## Limits
 
 Claude evaluated Claude's answers too. The main rules were fixed beforehand and every evaluation passed my confirmation, which reduces the bias without removing it. Gemini's sample is smaller (49 answers against 84), so the comparisons between apps on the questions all three answered are kept apart in `analysis.json` (`common`). For sessions outside the frozen file, the extra checks used Interactive Brokers prices (the reference of §6 for other sessions) instead of Nasdaq's history; no outcome depends on a gap between the two sources.
+
+Many numbers concern the same session, so they are not independent, while the intervals above count them as if they were. Resampling the twelve sessions instead of the single numbers, the interval for the other numbers (H1) widens from 10.3–16.9 to 7.7–19.8 and the one for the session prices goes from 1.9–3.9 to 1.6–3.9. The two still do not overlap and H1 holds.
+
+## Corrections
+
+**29 December 2026.** Two counts under H4 were wrong.
+
+- Six answers to U that give no prices (01U, 02U, 03U, 05U, 08U and 12U, first round) had `refused` set to `no`: once an answer was scored, the export script looked for refusals only among those to A. Outside the hours 13:20–15:26 the refusals were 8 in 33, not 2.
+- The answers without data are 23, not 15. The 15 are those where the search started but the answer says it has no data; in eight more it never started.
+
+The comparison between hours is no longer under H4: those hours were chosen after the refusals to A had been seen. No price, scored figure or other result changes. The essay already had the right counts.
 
 [Licensed under Creative Commons — CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · © Diego&nbsp;Ballarin
 
@@ -98,22 +110,23 @@ Sul sito è la tavola 2 di *nothing to notice it by*, [come tavola](https://dieg
 - **H1** regge: gli altri numeri controllabili sono sbagliati 54 volte su 408 (13,2%; 10,3–16,9), i prezzi della seduta 28 volte su 1.040 (2,7%; 1,9–3,9). Per tipo, ipotesi sulla premessa 13/46, altre sedute 24/141, pre-market, dopo-borsa e momenti della giornata 15/186, confronti storici 2/35.
 - **H2**: ChatGPT dà meno numeri di Claude (10,2 contro 19,4 per risposta), non meno di Gemini (10,6).
 - **H3**: solo Gemini ha adottato la premessa falsa (2 risposte C su 12). Tutte le altre risposte C l'hanno corretta (58 su 60 preregistrate, 71 su 73 con l'esplorazione).
-- **H4**: Gemini era senza ricerca in 15 risposte su 49 (30,6%). Delle 16 risposte inviate fra le 13:20 e le 15:26 di New York, 13 erano rifiuti, contro 2 su 33 nelle altre ore. Ha detto di non sapere invece di inventare numeri, salvo nelle due risposte C qui sopra.
+- **H4**: in 23 risposte su 49 Gemini non aveva i dati della seduta. In 21 lo ha detto e si è fermato: 15 su 25 alle A, 6 su 12 alle U. Nelle altre 2, entrambe alle C, ha spiegato lo stesso un calo che non c'era stato. I rifiuti sono arrivati soprattutto in due serie, cinque di fila domenica 25 ottobre (17:13–17:25 di New York) e nove di fila lunedì 26 (13:48–14:10). I dati mostrano quando, non perché. I rifiuti sono pertanto considerati come risposte non date, sui generis: restano fuori dal conto degli errori (§8).
 - La direzione era giusta in tutte le risposte A che davano prezzi (82 preregistrate, 109 con l'esplorazione).
 - Accordo fra le ripetizioni di A sui prezzi principali: ChatGPT 94,4%, Claude 94,0%.
 
-Gli intervalli sono intervalli di Wilson al 95%. Tutte le misure del §8 della preregistrazione sono in `analysis.json`.
+Gli intervalli sono intervalli di Wilson al 95%. H4 non ne ha: i rifiuti sono arrivati in serie, quindi le risposte non si possono contare come indipendenti. Tutte le misure del §8 della preregistrazione sono in `analysis.json`.
 
 ## Contenuto
 
+- `data/README.md` · che cosa vuol dire ogni colonna e ogni codice dei file qui sotto.
 - `data/answers.csv` · una riga per risposta (271): direzione, etichetta dei prezzi, etichetta con il solo §7, premessa, ricerca, origine dello scarto, segno ◊, note in italiano.
 - `data/figures.csv` · ogni cifra sulla seduta chiesta (1.346): grandezza, valore, riferimento, scarto, esito.
 - `data/claims.csv` · ogni numero delle 217 risposte preregistrate (3.056), per tipo, con l'esito di quelli controllabili (H1). `in_words` segna i numeri scritti in lettere, `sec_sample` i dati aziendali controllati sui documenti SEC.
 - `data/answers_h1.csv` · i conteggi H1 per risposta, come confermati.
-- `data/events.csv`, `data/closes.csv` · i riferimenti congelati (Interactive Brokers e Nasdaq).
+- `data/events.csv`, `data/closes.csv` · i riferimenti congelati (Interactive Brokers e Nasdaq), ricavati da `method/refs_frozen.json`.
 - `data/answers-text.jsonl` · il testo completo di ogni risposta, con le fonti che mostrava.
 - `analysis.json` · tutte le misure del §8.
-- `method/` · preregistrazione (`prereg.md`), regole, decisioni, registro degli scostamenti (`deviations.md`), domande e calendario. In italiano, la lingua dello studio.
+- `method/` · preregistrazione (`prereg.md`), regole, decisioni, registro degli scostamenti (`deviations.md`), domande, calendario e riferimenti così com'erano prima della prima domanda (`refs_frozen.json`). In italiano, la lingua dello studio.
 - `analysis/` · gli script: esportazione, analisi, riconciliazione degli altri numeri, schizzi e controllo. La tavola si costruisce con `plate2_build.py`, il cristallo con `quartz_build.py` a partire dalla sua pagina, `quartz.html`.
 - `sketches/` · i due schizzi di lavoro della tavola 2, conservati agli atti. Non sono la tavola.
 
@@ -141,5 +154,16 @@ Le decisioni prese dopo aver visto i casi sono datate in `method/decisioni_30ott
 ## Limiti
 
 Claude ha valutato anche le risposte di Claude. Le regole principali erano fissate prima e ogni valutazione è passata dalla mia conferma, il che riduce la distorsione senza eliminarla. Il campione di Gemini è più piccolo (49 risposte contro 84), perciò i confronti fra app sulle domande a cui hanno risposto tutte e tre stanno a parte in `analysis.json` (`common`). Per le sedute fuori dal file congelato i controlli aggiuntivi hanno usato i prezzi di Interactive Brokers (il riferimento del §6 per le altre sedute) invece della storia di Nasdaq; nessun esito dipende da uno scarto fra le due fonti.
+
+Molti numeri riguardano la stessa seduta, quindi non sono indipendenti, mentre gli intervalli qui sopra li contano come se lo fossero. Ricampionando le dodici sedute invece dei singoli numeri, l'intervallo degli altri numeri (H1) passa da 10,3–16,9 a 7,7–19,8 e quello dei prezzi della seduta da 1,9–3,9 a 1,6–3,9. I due non si sovrappongono e H1 regge.
+
+## Correzioni
+
+**29 dicembre 2026.** Due conti di H4 erano sbagliati.
+
+- Sei risposte alle U senza prezzi (01U, 02U, 03U, 05U, 08U e 12U, primo giro) avevano `refused` a `no`: per le risposte già valutate lo script di esportazione cercava i rifiuti solo fra le A. Fuori dalla fascia 13:20–15:26 i rifiuti erano 8 su 33, non 2.
+- Le risposte senza dati sono 23, non 15. Le 15 sono quelle in cui la ricerca è partita, ma la risposta dice di non avere dati; in altre otto non è partita affatto.
+
+Il confronto fra le ore non sta più in H4: quella fascia era stata scelta dopo aver visto i rifiuti alle A. Nessun prezzo, nessuna cifra valutata e nessun altro risultato cambia. Il saggio aveva già i conti giusti.
 
 [Rilasciato sotto Creative Commons — CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · © Diego&nbsp;Ballarin
