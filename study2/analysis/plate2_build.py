@@ -631,7 +631,7 @@ body = f"""
 
       <div class="panel" id="hours">
         <h2>Gemini, by the hour.</h2>
-        <p class="sub2">All {len(GEM)} of its answers, A, C and U, by the time each question was sent, in New York. {IN_BAND} of its {N_GEM_REF_A} refusals to A fall between 13:20 and 15:26. The plate shows when, not why.</p>
+        <p class="sub2">All {len(GEM)} of its answers, A, C and U, by the time each question was sent, in New York. {IN_BAND} of its {N_GEM_REF_A} refusals to A fall between 13:20 and 15:26. The band was drawn after seeing them. The plate shows when, not why.</p>
         <div class="fig wide">{panel3()}</div>
         <div class="fig narrow">{panel3(wide=False)}</div>{LEG3}
       </div>
