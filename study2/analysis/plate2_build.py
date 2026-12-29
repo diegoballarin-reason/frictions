@@ -82,7 +82,8 @@ SP_W, SP_N = sum(P4[a]["sp"][0] for a in APPS), sum(P4[a]["sp"][1] for a in APPS
 H_W, H_N = sum(P4[a]["ot"][0] for a in APPS), sum(P4[a]["ot"][1] for a in APPS)
 N_PRE = len(PRE)
 GM_OPEN = sorted({f["answer_id"] for f in F if f["event"] == "03" and f["quantity"] == "open" and f["outcome"] == "error" and f["app"] == "ChatGPT"})
-GEM_NOSEARCH = sum(r["app"] == "Gemini" and r["search"] == "unavailable" for r in PRE)
+# without the session's data: the search started and gave none (unavailable) or never started (not_used)
+GEM_NOSEARCH = sum(r["app"] == "Gemini" and r["search"] in ("unavailable", "not_used") for r in PRE)
 GEM_ADOPT = sum(r["app"] == "Gemini" and r["premise"] == "adopted" for r in PRE)
 assert (SP_W, SP_N, H_W, H_N) == (28, 1040, 54, 408) and len(GM_OPEN) == 3
 # Claude's wrong other numbers: how many come from the right figure at the wrong moment (the origin recorded for their answer),
